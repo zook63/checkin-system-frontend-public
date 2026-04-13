@@ -85,7 +85,68 @@ const SEED_EMPLOYEES = [
     department: 'Operations',
     title: 'Operations Manager',
     createdAt: new Date('2025-09-01').toISOString()
+  },
+  // Parent accounts for the camera-monitoring feature. Parents may only ever
+  // view video for their own linked children (see parentChild / cameraChild).
+  {
+    id: 'par-jenny',
+    name: 'Jenny Wong',
+    username: 'jenny',
+    password: 'password',
+    role: 'parent',
+    department: 'Parent',
+    title: 'Parent / Guardian',
+    createdAt: new Date('2026-04-05').toISOString()
+  },
+  {
+    id: 'par-david',
+    name: 'David Lee',
+    username: 'david',
+    password: 'password',
+    role: 'parent',
+    department: 'Parent',
+    title: 'Parent / Guardian',
+    createdAt: new Date('2026-04-06').toISOString()
   }
+];
+
+// ---- Parent monitoring (camera video) seed data ----
+const hoursAgo = (h) => new Date(Date.now() - h * 3600000).toISOString();
+
+const SEED_CHILDREN = [
+  { id: 'ch-mia', name: 'Mia Wong', dob: '2021-04-12', room: 'Room A — Toddlers', status: 'active' },
+  { id: 'ch-leo', name: 'Leo Wong', dob: '2019-08-03', room: 'Room B — Preschool', status: 'active' },
+  { id: 'ch-sophia', name: 'Sophia Lee', dob: '2020-11-21', room: 'Room B — Preschool', status: 'active' }
+];
+
+const SEED_PARENT_CHILD = [
+  { id: 'pc-1', parentId: 'par-jenny', childId: 'ch-mia', relationship: 'Mother', status: 'active' },
+  { id: 'pc-2', parentId: 'par-jenny', childId: 'ch-leo', relationship: 'Mother', status: 'active' },
+  { id: 'pc-3', parentId: 'par-david', childId: 'ch-sophia', relationship: 'Father', status: 'active' }
+];
+
+const SEED_CAMERAS = [
+  { id: 'cam-room-a', name: 'Room A — Toddlers', location: 'Building 1 · Ground floor', status: 'active', streamSource: 'local-nvr-01' },
+  { id: 'cam-room-b', name: 'Room B — Preschool', location: 'Building 1 · Ground floor', status: 'active', streamSource: 'local-nvr-02' },
+  { id: 'cam-playground', name: 'Outdoor Playground', location: 'Courtyard', status: 'maintenance', streamSource: 'local-nvr-03' },
+  { id: 'cam-nap', name: 'Nap Room', location: 'Building 1 · Quiet wing', status: 'active', streamSource: 'local-nvr-04' }
+];
+
+const SEED_CAMERA_CHILD = [
+  { id: 'cc-1', cameraId: 'cam-room-a', childId: 'ch-mia', status: 'active' },
+  { id: 'cc-2', cameraId: 'cam-playground', childId: 'ch-mia', status: 'active' },
+  { id: 'cc-3', cameraId: 'cam-room-b', childId: 'ch-leo', status: 'active' },
+  { id: 'cc-4', cameraId: 'cam-nap', childId: 'ch-leo', status: 'active' },
+  { id: 'cc-5', cameraId: 'cam-room-b', childId: 'ch-sophia', status: 'active' },
+  { id: 'cc-6', cameraId: 'cam-playground', childId: 'ch-sophia', status: 'active' }
+];
+
+const SEED_RECORDINGS = [
+  { id: 'rec-1', cameraId: 'cam-room-a', childId: 'ch-mia', start: hoursAgo(26), end: hoursAgo(25), durationMin: 60, sizeMb: 742, retentionExpireAt: hoursAgo(-24 * 29) },
+  { id: 'rec-2', cameraId: 'cam-room-a', childId: 'ch-mia', start: hoursAgo(7), end: hoursAgo(6), durationMin: 60, sizeMb: 698, retentionExpireAt: hoursAgo(-24 * 29) },
+  { id: 'rec-3', cameraId: 'cam-room-b', childId: 'ch-leo', start: hoursAgo(28), end: hoursAgo(27), durationMin: 60, sizeMb: 805, retentionExpireAt: hoursAgo(-24 * 29) },
+  { id: 'rec-4', cameraId: 'cam-nap', childId: 'ch-leo', start: hoursAgo(5), end: hoursAgo(4.5), durationMin: 30, sizeMb: 351, retentionExpireAt: hoursAgo(-24 * 29) },
+  { id: 'rec-5', cameraId: 'cam-room-b', childId: 'ch-sophia', start: hoursAgo(9), end: hoursAgo(8), durationMin: 60, sizeMb: 770, retentionExpireAt: hoursAgo(-24 * 29) }
 ];
 
 const SCHEDULE_NOTES = [
@@ -300,13 +361,25 @@ const ensureSeed = () => {
   if (!storage.get('schedules')) storage.set('schedules', seedSchedules(employees));
   if (!storage.get('checkins')) storage.set('checkins', seedCheckins(employees));
   if (!storage.get('activity')) storage.set('activity', []);
+
+  // Parent-monitoring data.
+  if (!storage.get('children')) storage.set('children', SEED_CHILDREN);
+  if (!storage.get('parentChild')) storage.set('parentChild', SEED_PARENT_CHILD);
+  if (!storage.get('cameras')) storage.set('cameras', SEED_CAMERAS);
+  if (!storage.get('cameraChild')) storage.set('cameraChild', SEED_CAMERA_CHILD);
+  if (!storage.get('recordings')) storage.set('recordings', SEED_RECORDINGS);
 };
 
-export function DataProvider({ children }) {
+export function DataProvider({ children: appChildren }) {
   const [employees, setEmployees] = useState([]);
   const [schedules, setSchedules] = useState([]);
   const [checkins, setCheckins] = useState([]);
   const [activity, setActivity] = useState([]);
+  const [children, setChildren] = useState([]);
+  const [parentChild, setParentChild] = useState([]);
+  const [cameras, setCameras] = useState([]);
+  const [cameraChild, setCameraChild] = useState([]);
+  const [recordings, setRecordings] = useState([]);
 
   useEffect(() => {
     ensureSeed();
@@ -314,6 +387,11 @@ export function DataProvider({ children }) {
     setSchedules(storage.get('schedules', []));
     setCheckins(storage.get('checkins', []));
     setActivity(storage.get('activity', []));
+    setChildren(storage.get('children', []));
+    setParentChild(storage.get('parentChild', []));
+    setCameras(storage.get('cameras', []));
+    setCameraChild(storage.get('cameraChild', []));
+    setRecordings(storage.get('recordings', []));
   }, []);
 
   const persist = (k, value, setter) => {
@@ -489,12 +567,186 @@ export function DataProvider({ children }) {
     persist('checkins', allCheckins, setCheckins);
   };
 
+  // ---- Parent-monitoring admin CRUD (employer only, via the UI) ----
+  const addParent = ({ name, username, password = 'password' }) => {
+    const created = {
+      id: uid(),
+      name,
+      username: (username || '').toLowerCase(),
+      password,
+      role: 'parent',
+      department: 'Parent',
+      title: 'Parent / Guardian',
+      createdAt: new Date().toISOString()
+    };
+    persist('employees', [...employees, created], setEmployees);
+    logActivity({ type: 'parent.created', message: `Added parent ${name}` });
+    return created;
+  };
+
+  const removeParent = (parentId) => {
+    persist('employees', employees.filter((e) => e.id !== parentId), setEmployees);
+    persist('parentChild', parentChild.filter((l) => l.parentId !== parentId), setParentChild);
+    logActivity({ type: 'parent.removed', message: `Removed parent ${parentId}` });
+  };
+
+  const addChild = ({ name, room = '', status = 'active' }) => {
+    const created = { id: uid(), name, room, status, createdAt: new Date().toISOString() };
+    persist('children', [...children, created], setChildren);
+    logActivity({ type: 'child.created', message: `Added child ${name}` });
+    return created;
+  };
+
+  const updateChild = (id, patch) => {
+    persist('children', children.map((c) => (c.id === id ? { ...c, ...patch } : c)), setChildren);
+    logActivity({ type: 'child.updated', message: `Updated child ${id}` });
+  };
+
+  const removeChild = (id) => {
+    persist('children', children.filter((c) => c.id !== id), setChildren);
+    persist('parentChild', parentChild.filter((l) => l.childId !== id), setParentChild);
+    persist('cameraChild', cameraChild.filter((l) => l.childId !== id), setCameraChild);
+    logActivity({ type: 'child.removed', message: `Removed child ${id}` });
+  };
+
+  const addCamera = ({ name, location = '', status = 'active', streamSource = '' }) => {
+    const created = {
+      id: uid(),
+      name,
+      location,
+      status,
+      streamSource,
+      createdAt: new Date().toISOString()
+    };
+    persist('cameras', [...cameras, created], setCameras);
+    logActivity({ type: 'camera.created', message: `Registered camera ${name}` });
+    return created;
+  };
+
+  const updateCamera = (id, patch) => {
+    persist('cameras', cameras.map((c) => (c.id === id ? { ...c, ...patch } : c)), setCameras);
+    logActivity({ type: 'camera.updated', message: `Updated camera ${id}` });
+  };
+
+  const removeCamera = (id) => {
+    persist('cameras', cameras.filter((c) => c.id !== id), setCameras);
+    persist('cameraChild', cameraChild.filter((l) => l.cameraId !== id), setCameraChild);
+    logActivity({ type: 'camera.removed', message: `Removed camera ${id}` });
+  };
+
+  const linkParentChild = (parentId, childId, relationship = 'Guardian') => {
+    if (!parentId || !childId) return;
+    if (parentChild.some((l) => l.parentId === parentId && l.childId === childId)) return;
+    persist(
+      'parentChild',
+      [...parentChild, { id: uid(), parentId, childId, relationship, status: 'active' }],
+      setParentChild
+    );
+  };
+
+  const unlinkParentChild = (parentId, childId) => {
+    persist(
+      'parentChild',
+      parentChild.filter((l) => !(l.parentId === parentId && l.childId === childId)),
+      setParentChild
+    );
+  };
+
+  const linkCameraChild = (cameraId, childId) => {
+    if (!cameraId || !childId) return;
+    if (cameraChild.some((l) => l.cameraId === cameraId && l.childId === childId)) return;
+    persist(
+      'cameraChild',
+      [...cameraChild, { id: uid(), cameraId, childId, status: 'active' }],
+      setCameraChild
+    );
+  };
+
+  const unlinkCameraChild = (cameraId, childId) => {
+    persist(
+      'cameraChild',
+      cameraChild.filter((l) => !(l.cameraId === cameraId && l.childId === childId)),
+      setCameraChild
+    );
+  };
+
+  // ---- Parent-monitoring selectors (authorization is enforced here) ----
+  const getChildById = (childId) => children.find((c) => c.id === childId) || null;
+  const getCameraById = (cameraId) => cameras.find((c) => c.id === cameraId) || null;
+
+  const childrenForParent = (parentId) => {
+    const ids = parentChild
+      .filter((l) => l.parentId === parentId && l.status === 'active')
+      .map((l) => l.childId);
+    return children.filter((c) => ids.includes(c.id));
+  };
+
+  const camerasForChild = (childId) => {
+    const ids = cameraChild
+      .filter((l) => l.childId === childId && l.status === 'active')
+      .map((l) => l.cameraId);
+    return cameras.filter((cam) => ids.includes(cam.id));
+  };
+
+  // A parent may only view a camera that is mapped to one of their own children.
+  const isParentAuthorizedForCamera = (parentId, cameraId) => {
+    const childIds = childrenForParent(parentId).map((c) => c.id);
+    return cameraChild.some(
+      (l) => l.cameraId === cameraId && childIds.includes(l.childId) && l.status === 'active'
+    );
+  };
+
+  const recordingsForParent = (parentId, childId = null) => {
+    const childIds = childrenForParent(parentId).map((c) => c.id);
+    return recordings
+      .filter((r) => childIds.includes(r.childId) && (!childId || r.childId === childId))
+      .sort((a, b) => new Date(b.start) - new Date(a.start));
+  };
+
+  // Append a video-access record to the audit/activity feed.
+  const logVideoAccess = ({ parentId, cameraId, childId, action, result }) => {
+    const cam = getCameraById(cameraId);
+    const child = getChildById(childId);
+    logActivity({
+      type: 'video.access',
+      message: `${action} · ${child?.name ?? 'child'} · ${cam?.name ?? 'camera'} · ${result}`,
+      parentId,
+      cameraId,
+      childId,
+      result
+    });
+  };
+
   const value = useMemo(
     () => ({
       employees,
       schedules,
       checkins,
       activity,
+      children,
+      parentChild,
+      cameras,
+      cameraChild,
+      recordings,
+      getChildById,
+      getCameraById,
+      childrenForParent,
+      camerasForChild,
+      isParentAuthorizedForCamera,
+      recordingsForParent,
+      logVideoAccess,
+      addParent,
+      removeParent,
+      addChild,
+      updateChild,
+      removeChild,
+      addCamera,
+      updateCamera,
+      removeCamera,
+      linkParentChild,
+      unlinkParentChild,
+      linkCameraChild,
+      unlinkCameraChild,
       addEmployee,
       updateEmployee,
       removeEmployee,
@@ -513,13 +765,18 @@ export function DataProvider({ children }) {
         setSchedules(storage.get('schedules', []));
         setCheckins(storage.get('checkins', []));
         setActivity(storage.get('activity', []));
+        setChildren(storage.get('children', []));
+        setParentChild(storage.get('parentChild', []));
+        setCameras(storage.get('cameras', []));
+        setCameraChild(storage.get('cameraChild', []));
+        setRecordings(storage.get('recordings', []));
       }
     }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [employees, schedules, checkins, activity]
+    [employees, schedules, checkins, activity, children, parentChild, cameras, cameraChild, recordings]
   );
 
-  return <DataContext.Provider value={value}>{children}</DataContext.Provider>;
+  return <DataContext.Provider value={value}>{appChildren}</DataContext.Provider>;
 }
 
 export const useData = () => {

@@ -94,7 +94,8 @@ export function AuthProvider({ children }) {
         login,
         logout,
         getRememberedCredentials,
-        isEmployer: user?.role === 'employer'
+        isEmployer: user?.role === 'employer',
+        isParent: user?.role === 'parent'
       }}
     >
       {children}
