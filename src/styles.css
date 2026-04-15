@@ -525,3 +525,175 @@ code { background: #f1f5f9; padding: 1px 6px; border-radius: 6px; font-size: 12.
   background: var(--surface-2);
 }
 .sample-btn:hover { background: white; border-color: var(--primary); }
+
+/* ---------- Parent camera monitoring ---------- */
+.header-actions { display: flex; gap: 10px; align-items: flex-end; }
+.back-link { margin-bottom: 12px; }
+
+.camera-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 8px;
+}
+.camera-tile {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.camera-tile:hover { border-color: var(--primary); transform: translateY(-2px); }
+.camera-thumb {
+  position: relative;
+  height: 120px;
+  background:
+    repeating-linear-gradient(45deg, #1e293b, #1e293b 12px, #243044 12px, #243044 24px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 38px;
+}
+.camera-thumb-badge { position: absolute; top: 8px; right: 8px; }
+.camera-tile-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+
+.video-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0b1220;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.video-stage--live {
+  background:
+    radial-gradient(120% 120% at 50% 0%, #1b2942 0%, #0b1220 70%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 5px);
+}
+.video-scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+.video-overlay {
+  text-align: center;
+  color: #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+}
+.video-overlay-text { font-size: 16px; font-weight: 600; }
+.video-overlay-icon { font-size: 34px; }
+.video-overlay .muted { color: #94a3b8; }
+.spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.2);
+  border-top-color: #60a5fa;
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.video-badge-live {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(220, 38, 38, 0.92);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: white;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.video-timestamp {
+  position: absolute;
+  bottom: 12px;
+  right: 14px;
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  background: rgba(0,0,0,0.35);
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+.video-source { position: absolute; bottom: 12px; left: 14px; color: #94a3b8; }
+.video-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.lock-mark, .video-overlay-icon { line-height: 1; }
+.lock-mark { font-size: 34px; margin-bottom: 6px; }
+
+/* ---------- Admin monitoring (tabs / chips) ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+}
+.tab {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 8px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.tab:hover { color: var(--text); }
+.tab--active { color: var(--primary); border-bottom-color: var(--primary); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--primary-50);
+  color: var(--primary-600);
+  border: 1px solid #dbeafe;
+  border-radius: 999px;
+  padding: 2px 6px 2px 10px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.chip-remove {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--primary-600);
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+}
+.chip-remove:hover { color: var(--danger); }
+.link-select { max-width: 200px; padding: 4px 8px; font-size: 12.5px; }
