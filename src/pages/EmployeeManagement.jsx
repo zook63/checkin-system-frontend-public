@@ -13,6 +13,8 @@ const blank = () => ({
 
 export default function EmployeeManagement() {
   const { employees, addEmployee, updateEmployee, removeEmployee } = useData();
+  // Parent accounts are managed by the camera-monitoring feature, not here.
+  const staff = employees.filter((e) => e.role !== 'parent');
   const [form, setForm] = useState(blank());
   const [editingId, setEditingId] = useState(null);
   const [error, setError] = useState('');
@@ -132,7 +134,7 @@ export default function EmployeeManagement() {
 
         <section className="card">
           <div className="card-body">
-            <div className="kicker">{employees.length} accounts</div>
+            <div className="kicker">{staff.length} accounts</div>
             <table className="table">
               <thead>
                 <tr>
@@ -144,7 +146,7 @@ export default function EmployeeManagement() {
                 </tr>
               </thead>
               <tbody>
-                {employees.map((e) => (
+                {staff.map((e) => (
                   <tr key={e.id}>
                     <td>
                       <div className="cell-strong">{e.name}</div>
