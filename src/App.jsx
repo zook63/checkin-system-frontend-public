@@ -8,6 +8,10 @@ import EmployerDashboard from './pages/EmployerDashboard.jsx';
 import EmployeeManagement from './pages/EmployeeManagement.jsx';
 import Reports from './pages/Reports.jsx';
 import OrgSchedule from './pages/OrgSchedule.jsx';
+import AdminMonitoring from './pages/AdminMonitoring.jsx';
+import ParentDashboard from './pages/ParentDashboard.jsx';
+import ParentLiveVideo from './pages/ParentLiveVideo.jsx';
+import ParentRecordings from './pages/ParentRecordings.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
 function RequireAuth({ children, role }) {
@@ -20,9 +24,9 @@ function RequireAuth({ children, role }) {
 function HomeRedirect() {
   const { user } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
-  return user.role === 'employer'
-    ? <Navigate to="/dashboard" replace />
-    : <Navigate to="/checkin" replace />;
+  if (user.role === 'employer') return <Navigate to="/dashboard" replace />;
+  if (user.role === 'parent') return <Navigate to="/parent" replace />;
+  return <Navigate to="/checkin" replace />;
 }
 
 export default function App() {
@@ -63,6 +67,38 @@ export default function App() {
           element={
             <RequireAuth role="employer">
               <Reports />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="monitoring"
+          element={
+            <RequireAuth role="employer">
+              <AdminMonitoring />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="parent"
+          element={
+            <RequireAuth role="parent">
+              <ParentDashboard />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="parent/live/:cameraId"
+          element={
+            <RequireAuth role="parent">
+              <ParentLiveVideo />
+            </RequireAuth>
+          }
+        />
+        <Route
+          path="parent/recordings"
+          element={
+            <RequireAuth role="parent">
+              <ParentRecordings />
             </RequireAuth>
           }
         />

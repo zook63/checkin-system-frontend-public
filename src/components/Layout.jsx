@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 const linkClass = ({ isActive }) => `nav-link${isActive ? ' nav-link--active' : ''}`;
 
 export default function Layout() {
-  const { user, logout, isEmployer } = useAuth();
+  const { user, logout, isEmployer, isParent } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -24,15 +24,24 @@ export default function Layout() {
         </div>
 
         <nav className="nav">
-          {isEmployer ? (
+          {isEmployer && (
             <>
               <div className="nav-section">Employer</div>
               <NavLink to="/dashboard" className={linkClass}>Dashboard</NavLink>
               <NavLink to="/org-schedule" className={linkClass}>Org Schedule</NavLink>
               <NavLink to="/employees" className={linkClass}>Employees</NavLink>
+              <NavLink to="/monitoring" className={linkClass}>Parent Monitoring</NavLink>
               <NavLink to="/reports" className={linkClass}>Reports</NavLink>
             </>
-          ) : (
+          )}
+          {isParent && (
+            <>
+              <div className="nav-section">Parent</div>
+              <NavLink to="/parent" className={linkClass} end>Live Cameras</NavLink>
+              <NavLink to="/parent/recordings" className={linkClass}>Recorded Clips</NavLink>
+            </>
+          )}
+          {!isEmployer && !isParent && (
             <>
               <div className="nav-section">Employee</div>
               <NavLink to="/checkin" className={linkClass}>Check-in</NavLink>
