@@ -22,6 +22,13 @@ treatment scheduling product. All data is persisted in the browser via
   - Employee management (add / edit / remove accounts and roles)
   - Reports with daily breakdown chart, per-employee summaries, range selector
     (7 / 30 / 90 days) and CSV export
+- **Parent monitoring (camera video)**
+  - Parent role with its own login and navigation
+  - Dashboard listing only the parent's own authorized children and cameras
+  - Live video page with connecting / live / unavailable / access-denied states
+  - Recorded clips list scoped to the parent's children, with temporary signed links
+  - Strict parent → child → camera authorization; every view written to the access log
+  - Frontend-only demo: camera tiles and streams are simulated with fake data
 - **UX**
   - Modern, responsive UI; sidebar navigation; cards and data tables
   - One-click reset of demo data
@@ -58,6 +65,11 @@ All passwords are `password`.
 | Employee | anna      |
 | Employee | ben       |
 | Employee | clara     |
+| Parent   | jenny     |
+| Parent   | david     |
+
+Parent `jenny` is linked to children Mia and Leo; parent `david` is linked to
+Sophia. Each parent only sees cameras mapped to their own children.
 
 You can also create or remove accounts from the **Employees** page when signed in
 as an employer. Use the "Reset demo data" button in the sidebar to wipe local
@@ -68,8 +80,13 @@ storage and reseed the demo data.
 - `employees` — accounts with role, department, title, password
 - `schedules` — treatment sessions: `{ employeeId, title, patient, notes, start, end }`
 - `checkins`  — `{ employeeId, checkIn, checkOut }`
-- `activity`  — recent system events used by the employer activity feed
+- `activity`  — recent system events / video access log
 - `session`   — currently signed-in user id
+- `children`  — child records for camera mapping
+- `parentChild` — links a parent account to its child/children
+- `cameras`   — camera/device registry: `{ name, location, status, streamSource }`
+- `cameraChild` — maps a camera to the child/children it covers
+- `recordings` — recorded clip metadata: `{ cameraId, childId, start, end, ... }`
 
 ## Project structure
 
